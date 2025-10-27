@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload Files to S3</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    #progress div {
+      margin: 4px 0;
+    }
+  </style>
+  <script>
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      document.getElementById("file-count").innerText = `${files.length} file(s) selected.`;
+    }
+
+    async function uploadFiles() {
+      const input = document.getElementById("file-input");
+      const files = input.files;
+
+      if (files.length === 0) {
+        alert("Please select at least one file.");
+        return;
+      }
+
+      const formData = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        formData.append("files", files[i]);
+      }
+
+      const progress = document.getElementById("progress");
+      progress.innerHTML = "";
+
+      // Show initial uploading status per file
+      for (let i = 0; i < files.length; i++) {
+        const fileStatus = document.createElement("div");
+        fileStatus.innerText = `Uploading: ${files[i].name} ...`;
+        progress.appendChild(fileStatus);
+      }
+
+      try {
+        const res = await fetch("/upload/", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json();
+        progress.innerHTML = "";
+
+        if (res.ok) {
+          const successCount = data.uploaded.length;
+          const successMsg = document.createElement("div");
+          successMsg.innerText = `✅ ${successCount} file(s) uploaded successfully!<br>
+          ⏱ Time taken: ${data.time_taken} seconds `;
+          successMsg.style.color = "green";
+          progress.appendChild(successMsg);
+
+          // Auto reloads page after 15 seconds
+          setTimeout(() => {
+            window.location.reload();
+          }, 15000);
+        } else {
+          const err = document.createElement("div");
+          err.innerText = `❌ Error: ${data.detail}`;
+          err.style.color = "red";
+          progress.appendChild(err);
+        }
+      } catch (error) {
+        const err = document.createElement("div");
+        err.innerText = `❌ Network or server error: ${error}`;
+        err.style.color = "red";
+        progress.appendChild(err);
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1>Upload Files to S3</h1>
+
+  <input type="file" id="file-input" name="files" multiple accept=".gz,.zip,.tar" onchange="handleFileSelect(event)"><br><br>
+  <p id="file-count">No files selected.</p>
+  <button onclick="uploadFiles()">Upload</button>
+  <button onclick="window.location.href='/listfiles/'" style="margin-left: 8px;">View Uploaded Files</button>
+  <div id="progress" style="margin-top: 20px;"></div>
+</body>
+</html>

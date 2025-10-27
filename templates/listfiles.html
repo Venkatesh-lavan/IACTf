@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>List of Uploaded Files</title>
+    <style>
+        table { width: 80%; border-collapse: collapse; }
+        th, td { padding: 10px; border: 1px solid #ccc; }
+        th { background: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>Uploaded Files</h1>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>File Name</th>
+            <th>File Size</th>
+            <th>Uploaded On</th>
+        </tr>
+        {% for file in files %}
+        <tr>
+            <td>{{ file[0] }}</td>
+            <td>{{ file[1] }}</td>
+            <td>{{ file[2] }}</td>
+            <td>{{ file[3] }}</td>
+            <td>{{ file[4] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
